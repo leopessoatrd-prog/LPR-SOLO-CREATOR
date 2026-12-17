@@ -1,0 +1,1147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>LPR SOLO CREATOR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#09090c; --panel:#121218; --panel2:#17171f; --line:#262633;
+    --text:#f4f2ee; --muted:#a7a5b3; --faint:#6f6d7d;
+    --orange:#ff6a00; --orange2:#ffa028; --cyan:#25d5f2; --violet:#b18cff;
+    --ok:#3ddc84; --warn:#ffc24b; --err:#ff5d5d;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:
+      radial-gradient(900px 480px at 85% -10%, rgba(255,106,0,.16), transparent 60%),
+      radial-gradient(700px 420px at -10% 30%, rgba(177,140,255,.08), transparent 60%),
+      var(--bg);
+    color:var(--text); font-family:Manrope,system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  button,select,input{font:inherit}
+  button{min-height:44px; cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 18px 64px}
+
+  /* ---------- hero ---------- */
+  .hero{padding:10px 0 22px}
+  .hero h1{
+    font-family:Sora,sans-serif;font-weight:800;letter-spacing:-.01em;
+    font-size:clamp(34px,6vw,58px);line-height:1.02;margin:0 0 12px;
+  }
+  .hero h1 .hl{color:var(--orange);text-shadow:0 0 26px rgba(255,106,0,.45)}
+  .hero p{color:var(--muted);font-size:16.5px;line-height:1.55;margin:0;max-width:62ch}
+  .steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .step{
+    display:flex;align-items:center;gap:9px;background:var(--panel);
+    border:1px solid var(--line);border-radius:999px;padding:7px 14px 7px 8px;
+    font-size:13.5px;font-weight:600;color:var(--muted);
+  }
+  .step b{
+    width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+    background:var(--orange);color:#160a00;font-size:13px;font-family:Sora,sans-serif;
+  }
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:400px 1fr;gap:20px;align-items:start}
+  @media (max-width:900px){.layout{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .panel h2{font-family:Sora,sans-serif;font-size:18px;margin:0 0 4px}
+  .panel .sub{color:var(--muted);font-size:13.5px;line-height:1.5;margin:0 0 16px}
+  .sticky{position:sticky;top:16px}
+  @media (max-width:900px){.sticky{position:static}}
+
+  /* ---------- upload ---------- */
+  .drop{
+    border:1.5px dashed #3a3a4d;border-radius:14px;padding:22px 16px;text-align:center;
+    background:var(--panel2);transition:border-color .15s,background .15s;cursor:pointer;
+  }
+  .drop:hover,.drop.over{border-color:var(--orange);background:rgba(255,106,0,.06)}
+  .drop svg{width:38px;height:38px;stroke:var(--orange);margin-bottom:8px}
+  .drop .t{font-weight:800;font-size:15.5px}
+  .drop .d{color:var(--muted);font-size:13px;margin-top:4px;line-height:1.5}
+  .drop .d kbd{
+    font-family:"JetBrains Mono",monospace;font-size:11.5px;background:#23232f;
+    border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;
+  }
+  .preview{margin-top:14px;display:none}
+  .preview.show{display:block}
+  .preview img{width:100%;max-height:240px;object-fit:contain;border-radius:12px;border:1px solid var(--line);background:#000}
+  .preview .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+  .preview .fname{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .linkbtn{background:none;border:0;color:var(--orange2);font-weight:700;font-size:13px;padding:6px 4px;min-height:36px}
+
+  .status{
+    display:none;margin-top:14px;border-radius:12px;padding:11px 13px;
+    font-size:13.5px;line-height:1.5;border:1px solid var(--line);background:var(--panel2);
+  }
+  .status.show{display:block}
+  .status.ok{border-color:rgba(61,220,132,.45);color:#c9f5dd}
+  .status.warn{border-color:rgba(255,194,75,.5);color:#ffe9bd}
+  .status.err{border-color:rgba(255,93,93,.5);color:#ffd2d2}
+  .status .bar{height:6px;border-radius:99px;background:#262633;margin-top:9px;overflow:hidden}
+  .status .bar i{display:block;height:100%;width:0;background:var(--orange);border-radius:99px;transition:width .2s}
+  details.ocr{margin-top:10px;display:none}
+  details.ocr.show{display:block}
+  details.ocr summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:700;padding:8px 0;min-height:36px}
+  details.ocr pre{
+    white-space:pre-wrap;word-break:break-word;background:#0c0c10;border:1px solid var(--line);
+    border-radius:10px;padding:11px;font-family:"JetBrains Mono",monospace;font-size:12px;
+    color:var(--muted);max-height:180px;overflow:auto;margin:4px 0 0;
+  }
+
+  /* ---------- controls ---------- */
+  .field{margin-top:18px}
+  .field label{display:block;font-size:13px;font-weight:800;letter-spacing:.02em;margin-bottom:8px}
+  .field label span{color:var(--faint);font-weight:600}
+  #progression{
+    width:100%;background:#0c0c10;border:1.5px solid var(--line);border-radius:12px;
+    color:var(--text);font-family:"JetBrains Mono",monospace;font-size:21px;font-weight:700;
+    letter-spacing:.06em;padding:13px 14px;min-height:56px;outline:none;
+  }
+  #progression:focus{border-color:var(--orange)}
+  .hint{font-size:12.5px;color:var(--faint);margin-top:7px;line-height:1.5}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .chip{
+    background:#1c1c26;border:1px solid var(--line);color:var(--muted);border-radius:999px;
+    padding:7px 13px;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;min-height:38px;
+  }
+  .chip:hover{border-color:var(--orange);color:var(--text)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  select{
+    width:100%;background:#0c0c10;border:1.5px solid var(--line);border-radius:12px;color:var(--text);
+    padding:11px 12px;min-height:48px;font-weight:700;outline:none;
+  }
+  select:focus{border-color:var(--orange)}
+  .bpmrow{display:flex;align-items:center;gap:14px}
+  .bpmrow output{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:19px;min-width:86px}
+  .bpmrow output small{color:var(--faint);font-size:12px}
+  input[type=range]{flex:1;accent-color:var(--orange);height:36px}
+  .generate{
+    width:100%;margin-top:20px;border:0;border-radius:14px;padding:16px;
+    background:linear-gradient(135deg,var(--orange),#ff8a00);color:#1a0c00;
+    font-family:Sora,sans-serif;font-weight:800;font-size:17px;letter-spacing:.01em;
+    box-shadow:0 10px 30px rgba(255,106,0,.28);
+  }
+  .generate:active{transform:translateY(1px)}
+  .generate:disabled{opacity:.55;cursor:wait}
+
+  /* ---------- variations ---------- */
+  .varhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 14px}
+  .varhead h2{font-family:Sora,sans-serif;font-size:22px;margin:0}
+  .varhead .ctx{color:var(--muted);font-size:13.5px;margin-top:3px}
+  .varhead .ctx b{color:var(--text);font-family:"JetBrains Mono",monospace}
+  .headactions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{
+    border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;
+    padding:10px 15px;font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:8px;
+  }
+  .btn:hover{border-color:#3d3d52}
+  .btn svg{width:16px;height:16px;flex:none}
+  .cards{display:grid;gap:16px}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;position:relative;overflow:hidden;
+  }
+  .card::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--accent)}
+  .card.playing{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 14px 40px rgba(0,0,0,.45)}
+  .cardtop{display:flex;align-items:flex-start;gap:14px}
+  .num{
+    font-family:Sora,sans-serif;font-weight:800;font-size:15px;width:40px;height:40px;flex:none;
+    border-radius:12px;display:grid;place-items:center;color:#0d0d11;background:var(--accent);
+  }
+  .card h3{font-family:Sora,sans-serif;font-size:18.5px;margin:1px 0 3px}
+  .card .desc{color:var(--muted);font-size:13.5px;line-height:1.5;margin:0}
+  .progline{margin:9px 0 0;font-size:13px;color:var(--faint);line-height:1.55}
+  .progline b{color:var(--text);font-family:"JetBrains Mono",monospace;font-size:13.5px;letter-spacing:.03em}
+  .progline span{font-family:"JetBrains Mono",monospace;font-size:12px}
+  .meta{margin-left:auto;text-align:right;color:var(--faint);font-size:12.5px;line-height:1.6;flex:none}
+  .meta b{color:var(--muted)}
+  @media (max-width:560px){.meta{display:none}}
+  .roll{
+    margin-top:15px;background:#0a0a0e;border:1px solid var(--line);border-radius:12px;
+    overflow:hidden;
+  }
+  .roll canvas{display:block;width:100%;height:168px}
+  .phrase-map{display:grid;grid-template-columns:2fr 1.3fr 1.2fr 1.5fr;gap:6px}
+  .pm-part{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 4px;text-align:center}
+  .pm-part b{display:block;font-family:Sora,sans-serif;font-size:15px;color:var(--orange2)}
+  .pm-part span{display:block;color:var(--muted);font-size:10.5px;font-weight:700;margin-top:2px;white-space:nowrap}
+  .pm-end{border-color:rgba(255,106,0,.55);background:rgba(255,106,0,.08)}
+  .cardactions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+  .play{
+    border:0;border-radius:11px;padding:11px 20px;font-weight:800;font-size:15px;
+    background:var(--accent);color:#0d0d11;display:inline-flex;align-items:center;gap:9px;min-height:48px;
+  }
+  .play svg{width:17px;height:17px}
+  .dl{
+    border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;
+    padding:11px 16px;font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:8px;min-height:48px;
+  }
+  .dl:hover{border-color:var(--accent)}
+  .dl svg{width:16px;height:16px;stroke:var(--accent)}
+  .dl small{color:var(--faint);font-weight:700}
+  .regen{margin-left:auto}
+  @media (max-width:560px){.regen{margin-left:0}}
+  .empty{
+    border:1.5px dashed #2e2e3e;border-radius:var(--radius);padding:38px 22px;text-align:center;color:var(--muted);
+  }
+  .empty .t{font-family:Sora,sans-serif;font-weight:700;color:var(--text);font-size:17px;margin-bottom:6px}
+  .tips{margin-top:20px;color:var(--faint);font-size:13px;line-height:1.65}
+  .tips b{color:var(--muted)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>LPR <span class="hl">SOLO</span> CREATOR</h1>
+    <p>Refeito no estilo do seu remix: o <strong>loop harmônico fica fixo</strong> (os acordes que você enviar, repetindo) e o solo nasce <strong>em cima dele</strong> — melodia <strong>simples, cantável e repetitiva</strong>, com motivo curto, pausas e pergunta e resposta, conversando com o vocal. Agora cada solo tem <strong>8 compassos</strong>: os <strong>4 primeiros apresentam a ideia</strong> e os <strong>4 últimos repetem a ideia com a resposta e o fechamento</strong> do solo. Sai <strong>só a melodia</strong>: ouça e baixe em <strong>MIDI</strong> ou <strong>WAV</strong>, pronto pro FL Studio.</p>
+    <div class="steps">
+      <span class="step"><b>1</b> Envie o print da escala</span>
+      <span class="step"><b>2</b> Confira o loop e o tom</span>
+      <span class="step"><b>3</b> Ouça o solo e baixe</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- ============ entrada ============ -->
+    <section class="panel sticky" aria-label="Escala de referência">
+      <h2>Escala de referência</h2>
+      <p class="sub">Print do FL Studio, do Scaler, do Chordify, de um app de acordes — qualquer imagem onde os acordes apareçam escritos. Esses acordes viram o <strong>loop base</strong> da música: o sistema não inventa outra progressão, o solo é criado em cima desse loop, igual no seu projeto.</p>
+
+      <div class="drop" id="drop" role="button" tabindex="0" aria-label="Enviar imagem da escala de acordes">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+        <div class="t">Toque para enviar a imagem</div>
+        <div class="d">a captura dos acordes — ou arraste aqui, ou cole com <kbd>Ctrl</kbd>+<kbd>V</kbd></div>
+      </div>
+      <input type="file" id="file" accept="image/*" hidden>
+
+      <div class="preview" id="preview">
+        <img id="previewImg" alt="Print enviado da escala de acordes">
+        <div class="row">
+          <span class="fname" id="previewName"></span>
+          <button class="linkbtn" id="removeImg" type="button">Remover</button>
+        </div>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <details class="ocr" id="ocrBox">
+        <summary>Texto lido do print</summary>
+        <pre id="ocrText"></pre>
+      </details>
+
+      <div class="field">
+        <label for="progression">Loop de acordes da música <span>— a base do solo</span></label>
+        <input id="progression" type="text" value="Cm Ab Eb Bb" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="progHint">
+        <div class="hint" id="progHint">Ex.: <b>Cm Ab Eb Bb</b> (o clima do seu remix), <b>Am F C G</b>, <b>Dm Bb F C</b>. Também aceita <b>Lám Fá Dó Sol</b>. O loop se repete e o solo conversa com ele — mas o arquivo sai <b>só com a melodia</b>, sem acordes embaixo.</div>
+        <div class="chips" id="presets" aria-label="Progressões prontas de dance comercial"></div>
+      </div>
+
+      <div class="field grid2">
+        <div>
+          <label for="keyRoot">Tom</label>
+          <select id="keyRoot"></select>
+        </div>
+        <div>
+          <label for="keyMode">Escala</label>
+          <select id="keyMode">
+            <option value="menor" selected>Menor natural</option>
+            <option value="maior">Maior</option>
+            <option value="dorico">Dórico</option>
+            <option value="harmonica">Menor harmônica</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="bpm">Andamento</label>
+        <div class="bpmrow">
+          <input type="range" id="bpm" min="110" max="145" step="1" value="128">
+          <output id="bpmOut">128 <small>BPM</small></output>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="intensity">Intensidade das melodias</label>
+        <select id="intensity">
+          <option value="leve">Leve — bem espaçado, notas bem longas</option>
+          <option value="normal" selected>Normal — padrão dance comercial</option>
+          <option value="energia">Energética — um pouco mais de ritmo, sem virar arpejo</option>
+        </select>
+      </div>
+
+
+      <div class="field">
+        <label>Estrutura do solo <span>— sempre 8 compassos</span></label>
+        <div class="phrase-map" aria-label="Estrutura: compassos 1 a 4 apresentação, 5 e 6 repetição, 7 resposta, 8 fechamento">
+          <div class="pm-part"><b>1–4</b><span>Apresentação</span></div>
+          <div class="pm-part"><b>5–6</b><span>Repete</span></div>
+          <div class="pm-part"><b>7</b><span>Resposta</span></div>
+          <div class="pm-part pm-end"><b>8</b><span>Fechamento</span></div>
+        </div>
+        <div class="hint">Os <b>4 primeiros compassos</b> apresentam a ideia sobre o loop. Depois ela volta: <b>5–6 repetem 1–2</b> do mesmo jeito, o <b>7 responde</b> com variação da melodia e o <b>8 fecha</b> o solo resolvendo no tom. O loop de acordes toca 2 vezes embaixo.</div>
+      </div>
+
+      <button class="generate" id="generate" type="button">Gerar 3 solos de 8 compassos</button>
+    </section>
+
+    <!-- ============ variações ============ -->
+    <section aria-label="Variações de melodia geradas">
+      <div class="varhead">
+        <div>
+          <h2>Seus 3 solos</h2>
+          <div class="ctx" id="varCtx"></div>
+        </div>
+        <div class="headactions">
+          <button class="btn" id="playAll" type="button">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            Ouvir as 3
+          </button>
+          <button class="btn" id="regenAll" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            Outras 3
+          </button>
+        </div>
+      </div>
+      <div class="cards" id="cards"></div>
+      <p class="tips">
+        <b>No FL Studio:</b> arraste o <b>.mid</b> direto pro Piano Roll do seu synth (Nexus, Sylenth1, Harmless) e alinhe no começo do loop — o solo ocupa <b>8 compassos</b>, ou seja, o loop de 4 acordes toca <b>2 vezes</b> embaixo dele: apresentação nos 4 primeiros, repetição com resposta e fechamento nos 4 últimos. Ele vem em <b>128 BPM</b> (ou no andamento escolhido), com <b>só a melodia</b>. O <b>.wav</b> também é só o solo renderizado, nos mesmos 8 compassos.
+        <b>Onde estava o erro:</b> a versão anterior criava uma progressão diferente da sua música e enchia o solo de arpejos e frases aleatórias — por isso não combinava. Agora o loop fica fixo e a melodia é simples, repetitiva e cantável, do jeito que o estilo pede.
+        Não curtiu um solo? Toque em <b>Nova variação</b> no cartão dele que só ele muda, sempre em cima do mesmo loop.
+      </p>
+    </section>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js"></script>
+<script>
+"use strict";
+/* ================================================================
+   LPR SOLO CREATOR
+   Print -> OCR no navegador -> loop harmonico fixo -> 3 solos
+   simples/cantaveis em cima do loop -> play/MIDI/WAV
+   ================================================================ */
+const $ = s => document.querySelector(s);
+const NOTE_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const NOTE_NAMES_PT = ["Dó","Dó#","Ré","Ré#","Mi","Fá","Fá#","Sol","Sol#","Lá","Lá#","Si"];
+const SCALES = {
+  menor:     {label:"menor natural",   iv:[0,2,3,5,7,8,10]},
+  maior:     {label:"maior",           iv:[0,2,4,5,7,9,11]},
+  dorico:    {label:"dórico",          iv:[0,2,3,5,7,9,10]},
+  harmonica: {label:"menor harmônica", iv:[0,2,3,5,7,8,11]}
+};
+const PRESETS = ["Cm Ab Eb Bb","Am F C G","Em C G D","Dm Bb F C","F#m D A E","Gm Eb Bb F"];
+const STYLES = [
+  {id:"cantavel", name:"Solo Cantável", accent:"#ff6a00",
+   desc:"O solo principal do estilo: poucas notas, longas e sustentadas, motivo curto que se repete e resolve no fim do loop. Dá pra cantar junto."},
+  {id:"ritmico", name:"Solo Rítmico", accent:"#25d5f2",
+   desc:"Mesma simplicidade, com síncope leve e notas repetidas marcando o groove — empurra o refrão sem encher de nota."},
+  {id:"resposta", name:"Resposta ao Vocal", accent:"#b18cff",
+   desc:"Frases curtas com pausas grandes, feitas pra entrar nos respiros do vocal e responder a ele, sem atropelar a voz."}
+];
+
+/* ---------------- acordes ---------------- */
+const QUALITY_IV = {
+  "":[0,4,7], "maj":[0,4,7], "m":[0,3,7], "min":[0,3,7], "dim":[0,3,6], "aug":[0,4,8],
+  "sus2":[0,2,7], "sus4":[0,5,7], "7":[0,4,7,10], "m7":[0,3,7,10], "min7":[0,3,7,10],
+  "maj7":[0,4,7,11], "6":[0,4,7,9], "m6":[0,3,7,9], "9":[0,4,7,10,14],
+  "add9":[0,4,7,14], "madd9":[0,3,7,14], "5":[0,7]
+};
+const SOLFEGE = {do:0,"dó":0,re:2,"ré":2,mi:4,fa:5,"fá":5,sol:7,la:9,"lá":9,si:11};
+
+function parseChordToken(raw){
+  if(!raw) return null;
+  let t = String(raw).trim().replace(/♯/g,"#").replace(/♭/g,"b").replace(/−/g,"-");
+  if(!t) return null;
+  // solfejo: Lám, Fá, Solm7, Dó#m...
+  const sol = t.match(/^(dó|do|ré|re|mi|fá|fa|sol|lá|la|si)(#|b)?(m|min|maj|dim|aug|sus2|sus4|m7|maj7|7|6|9|add9)?$/i);
+  if(sol){
+    let pc = SOLFEGE[sol[1].toLowerCase()];
+    if(sol[2]==="#") pc=(pc+1)%12; if(sol[2]==="b") pc=(pc+11)%12;
+    return makeChord(pc, (sol[3]||"").toLowerCase());
+  }
+  const m = t.match(/^([A-Ga-g])(#|b)?(maj7|min7|madd9|add9|sus2|sus4|dim|aug|min|maj|m7|m6|m|7|6|9|5)?$/);
+  if(!m) return null;
+  let pc = NOTE_NAMES.indexOf(m[1].toUpperCase());
+  if(m[2]==="#") pc=(pc+1)%12; if(m[2]==="b") pc=(pc+11)%12;
+  return makeChord(pc, (m[3]||"").toLowerCase());
+}
+function makeChord(rootPc, quality){
+  const iv = QUALITY_IV[quality] || QUALITY_IV[""];
+  const isMinor = /^(m|min)/.test(quality) && !/^maj/.test(quality);
+  const label = NOTE_NAMES[rootPc] + (isMinor ? "m" : (quality && quality!=="maj" ? quality : ""));
+  return {root:rootPc, quality, iv, isMinor, label,
+          pcs: iv.map(i=>(rootPc+i)%12)};
+}
+function parseProgression(text){
+  const tokens = String(text||"").split(/[\s,;|/\\>\-–—→]+/).filter(Boolean);
+  const chords = [];
+  for(const tok of tokens){
+    const c = parseChordToken(tok);
+    if(c) chords.push(c);
+  }
+  return chords.slice(0,8);
+}
+function inferKey(chords){
+  let best=null;
+  for(const mode of ["menor","maior"]){
+    for(let root=0; root<12; root++){
+      const scalePcs = SCALES[mode].iv.map(i=>(root+i)%12);
+      let score=0;
+      chords.forEach((c,i)=>{
+        if(c.pcs.every(p=>scalePcs.includes(p))) score+=3;
+        else if(scalePcs.includes(c.root)) score+=1;
+        if(i===0 && c.root===root) score+=2.5;
+        if(i===0 && c.root===root && ((mode==="menor")===c.isMinor)) score+=2;
+      });
+      // progressões dance costumam começar no vi (menor) ou no I
+      if(mode==="menor") score+=0.4;
+      if(!best || score>best.score) best={root,mode,score};
+    }
+  }
+  return best;
+}
+
+/* ---------------- leitura do print (OCR) ---------------- */
+function chordsFromOcrText(text){
+  const clean = text.replace(/♯/g,"#").replace(/♭/g,"b");
+  // 0) sequências escritas por extenso: "Lá menor Fá maior..." / "A minor F major..."
+  const extenso=[];
+  const extRe=/(dó|do|ré|re|mi|fá|fa|sol|lá|la|si|[A-G])\s*(#|b)?\s+(menor|maior|minor|major)\b/gi;
+  let em;
+  while((em=extRe.exec(clean))!==null){
+    let pc = em[1].length===1 ? NOTE_NAMES.indexOf(em[1].toUpperCase()) : SOLFEGE[em[1].toLowerCase()];
+    if(pc==null || pc<0) continue;
+    if(em[2]==="#") pc=(pc+1)%12; if(em[2]==="b") pc=(pc+11)%12;
+    extenso.push(makeChord(pc, /menor|minor/i.test(em[3]) ? "m" : ""));
+  }
+  const extDedup=extenso.filter((c,i)=>i===0||c.label!==extenso[i-1].label);
+  if(extDedup.length>=2) return extDedup.slice(0,8);
+  // 1) procura uma linha com 2+ acordes (o jeito que prints mostram a progressão)
+  for(const line of clean.split(/\n/)){
+    const tokens = line.split(/[\s,;|/\\>\-–—→()\[\]]+/).filter(Boolean);
+    const found = tokens.map(parseChordToken).filter(Boolean);
+    if(found.length>=2 && found.length>=tokens.length*0.5) return found.slice(0,8);
+  }
+  // 2) solfejo com menor/maior: "Lá menor  Fá maior ..."
+  const sol = [];
+  const solRe = /(dó|do|ré|re|mi|fá|fa|sol|lá|la|si)\s*(#|b)?\s*(menor|maior|m\b)?/gi;
+  let sm;
+  while((sm = solRe.exec(clean)) !== null){
+    let pc = SOLFEGE[sm[1].toLowerCase()];
+    if(sm[2]==="#") pc=(pc+1)%12; if(sm[2]==="b") pc=(pc+11)%12;
+    sol.push(makeChord(pc, sm[3]==="menor"||sm[3]==="m" ? "m" : ""));
+  }
+  if(sol.length>=2) return sol.slice(0,8);
+  // 3) acordes "inequívocos" espalhados no texto (com m, #, b, 7...)
+  const all = [];
+  for(const tok of clean.split(/[^A-Za-z#]+/).filter(Boolean)){
+    if(!/(#|b|m|7|dim|sus|maj)/.test(tok.slice(1))) continue;
+    const c = parseChordToken(tok);
+    if(c && (!all.length || all[all.length-1].label!==c.label)) all.push(c);
+  }
+  return all.slice(0,8);
+}
+function keyFromOcrText(text){
+  const clean = text.replace(/♯/g,"#").replace(/♭/g,"b");
+  let m = clean.match(/(?:tom|escala|key|scale|tonalidade)\s*[:\-]?\s*([A-G])(#|b)?\s*(menor|maior|minor|major|m\b)?/i);
+  if(m){
+    let pc = NOTE_NAMES.indexOf(m[1].toUpperCase());
+    if(m[2]==="#") pc=(pc+1)%12; if(m[2]==="b") pc=(pc+11)%12;
+    const mode = /menor|minor|^m$/i.test(m[3]||"") ? "menor" : "maior";
+    return {root:pc, mode};
+  }
+  m = clean.match(/(?:tom|escala|tonalidade)\s*[:\-]?\s*(dó|do|ré|re|mi|fá|fa|sol|lá|la|si)\s*(#|b)?\s*(menor|maior)?/i);
+  if(m){
+    let pc = SOLFEGE[m[1].toLowerCase()];
+    if(m[2]==="#") pc=(pc+1)%12; if(m[2]==="b") pc=(pc+11)%12;
+    return {root:pc, mode: m[3]==="menor" ? "menor" : "maior"};
+  }
+  return null;
+}
+
+/* ---------------- geração das melodias ---------------- */
+const rnd = (a,b)=>a+Math.random()*(b-a);
+const ri  = (a,b)=>Math.floor(rnd(a,b+1));
+const pick= arr=>arr[Math.floor(Math.random()*arr.length)];
+function weighted(pairs){
+  let total = pairs.reduce((s,p)=>s+p[1],0), r = Math.random()*total;
+  for(const p of pairs){ r-=p[1]; if(r<=0) return p[0]; }
+  return pairs[pairs.length-1][0];
+}
+function scaleMidiList(root, mode, lo, hi){
+  const pcs = SCALES[mode].iv.map(i=>(root+i)%12), out=[];
+  for(let m=lo;m<=hi;m++) if(pcs.includes(m%12)) out.push(m);
+  return out;
+}
+function nearestIdx(list, midi){
+  let bi=0,bd=1e9;
+  list.forEach((m,i)=>{const d=Math.abs(m-midi); if(d<bd){bd=d;bi=i;}});
+  return bi;
+}
+function snapToChord(list, idx, chord){
+  for(let d=0; d<=2; d++){
+    for(const j of [idx+d, idx-d]){
+      if(j>=0 && j<list.length && chord.pcs.includes(list[j]%12)) return j;
+    }
+  }
+  return idx;
+}
+function expandBars(chords){
+  const bars = chords.slice();
+  while(bars.length<4) bars.push(chords[bars.length % chords.length]);
+  return bars;
+}
+
+/* ---- loop harmônico FIXO + melodia simples e cantável ----
+   Correção de estilo (a partir do remix do usuário): nada de
+   progressão inventada nem solo virtuoso. O loop enviado se repete
+   e a melodia é um motivo curto de 1-2 compassos que volta com
+   pequena variação — pergunta e resposta —, com poucas notas por
+   compasso, notas longas, pausas e resolução no fim do loop. */
+function loopBars(chords, total){
+  const bars=[];
+  for(let i=0;i<total;i++) bars.push(chords[i%chords.length]);
+  return bars;
+}
+function chordDegree(chord, root, mode){
+  const ivs=SCALES[mode].iv;
+  const d=ivs.indexOf(((chord.root-root)%12+12)%12);
+  const third=chord.iv[1];
+  const roman=(third===3?ROMAN[d].toLowerCase():ROMAN[d])+(chord.quality==="dim"?"°":"");
+  return d>=0?roman:"—";
+}
+const ROMAN=["I","II","III","IV","V","VI","VII"];
+
+/* monta o solo de 8 compassos:
+   1-4 apresentação da ideia (termina aberta, como pergunta) ->
+   5-6 repetem 1-2 nota por nota -> 7 responde (mesmo ritmo do 3,
+   contorno espelhado) -> 8 fechamento resolvendo no tom.
+   contour = deslocamentos em graus da escala a partir da nota inicial */
+function buildPhrase(bars, root, mode, rhythm, contour, opts){
+  const list=scaleMidiList(root,mode,60,86);
+  const lo=nearestIdx(list,67), hi=nearestIdx(list,81);
+  const clampIdx=i=>Math.max(lo,Math.min(hi,i));
+  const thirdPc=(root+SCALES[mode].iv[2])%12;
+  const nearestOf=(pcs,ref)=>{
+    const targets=list.filter(m=>pcs.includes(m%12)&&m>=65&&m<=82);
+    return targets.reduce((a,b)=>Math.abs(b-ref)<Math.abs(a-ref)?b:a,targets[0]);
+  };
+  /* nota de fechamento: tônica se estiver perto; senão a terça do tom,
+     que também resolve sem salto grande */
+  const closingNote=ref=>{
+    const tonic=nearestOf([root],ref);
+    return Math.abs(tonic-ref)<=5 ? tonic : nearestOf([thirdPc],ref);
+  };
+
+  /* ---- compassos 1-4: apresentação ---- */
+  const notes=[];
+  const startIdx=snapToChord(list,nearestIdx(list,opts.center||74),bars[0]);
+  let prevIdx=null, step=0;
+  const firstBars=Math.min(4,bars.length);
+  for(let bar=0;bar<firstBars;bar++){
+    const chord=bars[bar];
+    const pat=rhythm[bar%rhythm.length];
+    pat.forEach(([beat,dur])=>{
+      const off=contour[step%contour.length]; step++;
+      let idx=clampIdx(startIdx+off);
+      const strong=Number.isInteger(beat);
+      if(strong) idx=snapToChord(list,idx,chord);
+      /* melodia cantável anda por graus conjuntos: sem salto grande */
+      if(prevIdx!=null) idx=Math.max(prevIdx-3,Math.min(prevIdx+3,idx));
+      idx=clampIdx(idx);
+      prevIdx=idx;
+      notes.push({midi:list[idx],start:bar*4+beat,dur:dur*0.96,
+                  vel:strong?(opts.vel||104):(opts.velSoft||92)});
+    });
+  }
+  if(bars.length<=4){
+    const last=notes[notes.length-1];
+    if(last) last.midi=closingNote(last.midi);
+    return notes;
+  }
+
+  /* a apresentação termina aberta (pergunta): se a última nota caiu
+     na tônica, troca pela terça ou quinta, pra resposta ter pra onde ir */
+  const lastFirst=notes[notes.length-1];
+  if(lastFirst && lastFirst.midi%12===root)
+    lastFirst.midi=nearestOf([thirdPc,(root+7)%12],lastFirst.midi);
+
+  /* ---- compassos 5-8: repetição com resposta e fechamento ---- */
+  const second=notes.map(n=>({...n,start:n.start+16}));
+
+  /* compasso 7 = resposta: mesmo ritmo do compasso 3, melodia espelhada
+     (o que subia, desce; nota repetida sobe um grau) */
+  const bar7=second.filter(n=>n.start>=24&&n.start<28);
+  if(bar7.length>1){
+    const firstIdx=list.indexOf(bar7[0].midi);
+    let prev=firstIdx;
+    bar7.forEach((n,k)=>{
+      if(k===0) return;
+      const idx=list.indexOf(n.midi);
+      let target=clampIdx(firstIdx-(idx-firstIdx));
+      if(target===idx) target=clampIdx(idx+1);
+      if(Number.isInteger(n.start)) target=snapToChord(list,target,bars[6]);
+      target=clampIdx(Math.max(prev-2,Math.min(prev+2,target)));
+      n.midi=list[target];
+      prev=target;
+    });
+  }
+
+  /* compasso 8 = fechamento */
+  const before8=second.filter(n=>n.start<28);
+  const bar8=second.filter(n=>n.start>=28);
+  let closing;
+  if(opts.closing==="rhythmic"){
+    /* solo rítmico fecha mantendo o groove: últimas notas cravadas
+       na nota de resolução */
+    closing=bar8.map(n=>({...n}));
+    if(closing.length){
+      const end=closingNote(closing[closing.length-1].midi);
+      closing.slice(-2).forEach(n=>{n.midi=end;});
+      closing[closing.length-1].vel=Math.min(127,(opts.vel||110)+6);
+    }
+  }else{
+    /* cantável/resposta fecham sustentando: mantém o começo do
+       compasso 4 e troca o final por uma nota longa de resolução */
+    const keep=bar8.filter(n=>(n.start-28)<2);
+    const firstLate=bar8.find(n=>(n.start-28)>=2);
+    const finalBeat=firstLate?Math.max(2,firstLate.start-28):2;
+    keep.forEach(n=>{
+      if(n.start+n.dur>28+finalBeat)
+        n.dur=Math.max(.25,28+finalBeat-n.start-.04);
+    });
+    const ref=keep.length?keep[keep.length-1].midi
+                         :(bar8.length?bar8[0].midi:74);
+    closing=[...keep,{
+      midi:closingNote(ref),
+      start:28+finalBeat,
+      dur:(4-finalBeat)*0.98,
+      vel:Math.min(127,(opts.vel||104)+4)
+    }];
+  }
+  return [...notes,...before8,...closing].sort((a,b)=>a.start-b.start);
+}
+
+function genCantavel(bars,root,mode,intensity){
+  /* cada opção = [compasso da pergunta, compasso da continuação] */
+  const rhythms={
+    leve:[ [[[0,2],[2.5,1.5]],[[0,1.5],[2,2]]],
+           [[[0,1.5],[2.5,1]],[[0,2],[3,1]]] ],
+    normal:[ [[[0,1.5],[2,1],[3,1]],[[0,1],[1.5,1],[3,1]]],
+             [[[0,1],[1.5,1.5],[3,1]],[[0,1.5],[2,1],[3,.5],[3.5,.5]]] ],
+    energia:[ [[[0,1],[1.5,.5],[2,1],[3,.5],[3.5,.5]],[[0,1],[2,.5],[2.5,.5],[3,1]]],
+              [[[0,.5],[1,1],[2.5,.5],[3,1]],[[0,1],[1.5,.5],[2,1],[3.5,.5]]] ]
+  };
+  const contours=[[0,1,2,1,0,-1,0],[0,2,1,0,-1,0,1],[2,1,0,1,2,1,0],
+                  [0,-1,0,2,1,0,-1],[2,1,0,1,0,-1,0],[0,1,0,-1,-2,-1,0]];
+  return buildPhrase(bars,root,mode,pick(rhythms[intensity]||rhythms.normal),
+                     pick(contours),{center:74,vel:106,velSoft:94,closing:"sustained"});
+}
+function genRitmico(bars,root,mode,intensity){
+  const rhythms={
+    leve:[ [[[0,.75],[1.5,.5],[2.5,1]],[[0,.5],[1.5,1],[3,1]]] ],
+    normal:[ [[[0,.5],[.75,.5],[1.5,1],[3,.5],[3.5,.5]],[[0,.5],[1.5,.5],[2,.5],[3,1]]],
+             [[[0,.5],[1.5,1],[2.5,.5],[3.5,.5]],[[0,.75],[1.5,.5],[2.5,.5],[3,1]]] ],
+    energia:[ [[[0,.5],[.75,.25],[1,.5],[1.5,.5],[2.5,.5],[3,.5],[3.5,.5]],
+               [[0,.5],[1.5,.5],[2,.25],[2.25,.25],[2.5,.5],[3.5,.5]]] ]
+  };
+  /* nota repetida é a alma desse solo: contorno quase parado */
+  const contours=[[0,0,1,0,0,-1,0],[0,0,0,2,1,0,0],[2,2,1,2,0,0,-1],
+                  [0,1,0,0,0,1,2],[0,0,-1,0,0,0,1]];
+  return buildPhrase(bars,root,mode,pick(rhythms[intensity]||rhythms.normal),
+                     pick(contours),{center:76,vel:112,velSoft:98,closing:"rhythmic"});
+}
+function genResposta(bars,root,mode,intensity){
+  /* frases curtas e respiro grande: entra, responde, sai */
+  const rhythms={
+    leve:[ [[[0,1.5]],[[2.5,1.5]]] ],
+    normal:[ [[[0,1],[1.5,.5]],[[2,1],[3.5,.5]]],
+             [[[0,.5],[1,1]],[[2.5,.5],[3,1]]] ],
+    energia:[ [[[0,.75],[1,.5],[1.5,.5]],[[2,.5],[2.75,.5],[3.5,.5]]] ]
+  };
+  const contours=[[2,1,0,-1],[0,1,2,1],[2,1,0,-1],[0,-1,-2,-1],[2,0,1,0]];
+  return buildPhrase(bars,root,mode,pick(rhythms[intensity]||rhythms.normal),
+                     pick(contours),{center:72,vel:100,velSoft:90,closing:"sustained"});
+}
+const GENERATORS = {cantavel:genCantavel, ritmico:genRitmico, resposta:genResposta};
+
+/* ---------------- áudio (preview + WAV) ---------------- */
+const midiFreq = m => 440*Math.pow(2,(m-69)/12);
+function makeChain(ctx){
+  const master = ctx.createGain(); master.gain.value=.9;
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value=-14; comp.ratio.value=5; comp.attack.value=.004; comp.release.value=.18;
+  master.connect(comp); comp.connect(ctx.destination);
+  const delay = ctx.createDelay(2); delay.delayTime.value=.28;
+  const fb = ctx.createGain(); fb.gain.value=.34;
+  const wet = ctx.createGain(); wet.gain.value=.16;
+  delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(master);
+  return {master, delay};
+}
+function voice(ctx, chain, style, midi, t, dur, vel){
+  const f = midiFreq(midi), g = ctx.createGain();
+  const flt = ctx.createBiquadFilter(); flt.type="lowpass"; flt.Q.value=1;
+  const peak = (vel/127) * .32;
+  let oscs=[];
+  /* lead quente de dance comercial: ataque macio, sustain cheio,
+     vibrato leve nas notas longas — nada de supersaw de drop */
+  flt.frequency.value = style==="ritmico" ? 3600 : 2800;
+  const det = 6;
+  oscs=[["sawtooth",-det],["sawtooth",det],["triangle",0]];
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(peak,t+.03);
+  g.gain.setTargetAtTime(peak*.8,t+.03,.12);
+  g.gain.setValueAtTime(peak*.8,Math.max(t+.03,t+dur-.06));
+  g.gain.linearRampToValueAtTime(0,t+dur+.09);
+  oscs.forEach(([type,det],i)=>{
+    const o=ctx.createOscillator(); o.type=type;
+    o.frequency.value = f;
+    o.detune.value=det;
+    const og=ctx.createGain(); og.gain.value = type==="triangle" ? .5 : .42;
+    if(dur>.55 && type!=="triangle"){
+      const lfo=ctx.createOscillator(), lg=ctx.createGain();
+      lfo.frequency.value=5.2; lg.gain.setValueAtTime(0,t);
+      lg.gain.linearRampToValueAtTime(7,t+Math.min(dur,.7));
+      lfo.connect(lg); lg.connect(o.detune);
+      lfo.start(t); lfo.stop(t+dur+.35);
+    }
+    o.connect(og); og.connect(flt);
+    o.start(t); o.stop(t+dur+.35);
+  });
+  flt.connect(g); g.connect(chain.master); g.connect(chain.delay);
+}
+function scheduleAll(ctx, chain, variation, startAt){
+  /* só a melodia — nenhum acorde, baixo ou bateria embaixo */
+  const {notes, style, bars, bpm} = variation;
+  const spb = 60/bpm;
+  chain.delay.delayTime.value = spb*0.75;
+  notes.forEach(n=>voice(ctx, chain, style, n.midi, startAt+n.start*spb, n.dur*spb, n.vel));
+  return bars.length*4*spb;
+}
+
+/* ---------------- MIDI ---------------- */
+function vlq(n){
+  const bytes=[n&0x7f]; n>>=7;
+  while(n>0){ bytes.unshift((n&0x7f)|0x80); n>>=7; }
+  return bytes;
+}
+function midiTrack(events){
+  // events: {tick, bytes[]}
+  events.sort((a,b)=>a.tick-b.tick);
+  const out=[]; let last=0;
+  for(const e of events){ out.push(...vlq(e.tick-last), ...e.bytes); last=e.tick; }
+  out.push(...vlq(0), 0xFF,0x2F,0x00);
+  return [0x4D,0x54,0x72,0x6B,
+          (out.length>>>24)&255,(out.length>>>16)&255,(out.length>>>8)&255,out.length&255,
+          ...out];
+}
+function nameEvent(text){
+  const bytes=[...text].map(c=>c.charCodeAt(0)&0x7f);
+  return [0xFF,0x03,...vlq(bytes.length),...bytes];
+}
+function buildMidi(variation){
+  /* arquivo com uma faixa só: a melodia, sem acordes embaixo */
+  const TPB=480, {notes, bpm, style} = variation;
+  const mpb = Math.round(60000000/bpm);
+  const tracks=[];
+  tracks.push(midiTrack([
+    {tick:0, bytes:nameEvent("LPR SOLO CREATOR "+bpm+" BPM")},
+    {tick:0, bytes:[0xFF,0x51,0x03,(mpb>>16)&255,(mpb>>8)&255,mpb&255]},
+    {tick:0, bytes:[0xFF,0x58,0x04,4,2,24,8]}
+  ]));
+  const mel=[];
+  mel.push({tick:0, bytes:nameEvent("Melodia solo - "+style)});
+  mel.push({tick:0, bytes:[0xC0, 80]});
+  notes.forEach(n=>{
+    const on=Math.round(n.start*TPB), off=Math.round((n.start+n.dur)*TPB);
+    mel.push({tick:on,  bytes:[0x90,n.midi,n.vel]});
+    mel.push({tick:off, bytes:[0x80,n.midi,0]});
+  });
+  tracks.push(midiTrack(mel));
+  const header=[0x4D,0x54,0x68,0x64,0,0,0,6,0,1,
+                (tracks.length>>8)&255,tracks.length&255,(TPB>>8)&255,TPB&255];
+  return new Blob([new Uint8Array([...header, ...tracks.flat()])],{type:"audio/midi"});
+}
+
+/* ---------------- WAV ---------------- */
+function encodeWav(buffer){
+  const nCh=Math.min(2,buffer.numberOfChannels), sr=buffer.sampleRate, len=buffer.length;
+  const bytes=44+len*nCh*2, ab=new ArrayBuffer(bytes), v=new DataView(ab);
+  const wstr=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+  wstr(0,"RIFF"); v.setUint32(4,bytes-8,true); wstr(8,"WAVE"); wstr(12,"fmt ");
+  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,nCh,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*nCh*2,true);
+  v.setUint16(32,nCh*2,true); v.setUint16(34,16,true);
+  wstr(36,"data"); v.setUint32(40,len*nCh*2,true);
+  const chans=[]; for(let c=0;c<nCh;c++) chans.push(buffer.getChannelData(c));
+  let off=44;
+  for(let i=0;i<len;i++) for(let c=0;c<nCh;c++){
+    const s=Math.max(-1,Math.min(1,chans[c][i]));
+    v.setInt16(off, s<0?s*0x8000:s*0x7FFF, true); off+=2;
+  }
+  return new Blob([ab],{type:"audio/wav"});
+}
+async function renderWav(variation){
+  const spb=60/variation.bpm;
+  const dur=variation.bars.length*4*spb+1.2;
+  const ctx=new OfflineAudioContext(2, Math.ceil(dur*44100), 44100);
+  const chain=makeChain(ctx);
+  scheduleAll(ctx, chain, variation, .05);
+  return encodeWav(await ctx.startRendering());
+}
+
+/* ---------------- estado + interface ---------------- */
+let variations=[];       // {style, notes, bars (progressão criada), bpm, root, mode}
+let currentCtx=null, currentChain=null, playingIdx=-1, rafId=null, playStartedAt=0, playDur=0, playAllQueue=[];
+const keyRootSel=$("#keyRoot");
+NOTE_NAMES.forEach((n,i)=>{
+  const o=document.createElement("option");
+  o.value=i; o.textContent=n+" ("+NOTE_NAMES_PT[i]+")";
+  keyRootSel.appendChild(o);
+});
+keyRootSel.value=0; // Dó — clima do remix de referência
+PRESETS.forEach(p=>{
+  const b=document.createElement("button");
+  b.type="button"; b.className="chip"; b.textContent=p;
+  b.addEventListener("click",()=>{ setProgression(p); generateAll(); });
+  $("#presets").appendChild(b);
+});
+$("#bpm").addEventListener("input",e=>{
+  $("#bpmOut").innerHTML=e.target.value+" <small>BPM</small>";
+});
+function setStatus(kind, html, progress){
+  const el=$("#status");
+  el.className="status show "+kind;
+  el.innerHTML=html+(progress!=null?'<div class="bar"><i style="width:'+Math.round(progress*100)+'%"></i></div>':"");
+}
+function setProgression(text){
+  $("#progression").value=text;
+  const chords=parseProgression(text);
+  if(chords.length){ const k=inferKey(chords); keyRootSel.value=k.root; $("#keyMode").value=k.mode; }
+}
+$("#progression").addEventListener("change",e=>setProgression(e.target.value));
+
+function readSettings(){
+  const chords=parseProgression($("#progression").value);
+  return {
+    chords,                       // o loop da música: base fixa do solo
+    loopTotal:8,                  // solo sempre com 8 compassos (loop 2x)
+    root:parseInt(keyRootSel.value,10),
+    mode:$("#keyMode").value,
+    bpm:parseInt($("#bpm").value,10),
+    intensity:$("#intensity").value
+  };
+}
+function makeVariation(styleId, s){
+  /* o loop enviado se repete; só a melodia muda entre variações */
+  const bars=loopBars(s.chords, s.loopTotal);
+  return {style:styleId, bars, bpm:s.bpm, root:s.root, mode:s.mode,
+          notes:GENERATORS[styleId](bars, s.root, s.mode, s.intensity)};
+}
+function generateAll(){
+  const s=readSettings();
+  if(s.chords.length<2){
+    setStatus("err","Não consegui identificar o loop. Escreva pelo menos 2 acordes, separados por espaço — ex.: <b>Cm Ab Eb Bb</b> — ou ajuste o tom e a escala.");
+    $("#progression").focus();
+    return false;
+  }
+  stopPlayback();
+  variations=[];
+  for(const st of STYLES)
+    variations.push(makeVariation(st.id, s));
+  renderCards(s);
+  return true;
+}
+function noteRange(notes){
+  const ms=notes.map(n=>n.midi);
+  const nm=m=>NOTE_NAMES[m%12]+(Math.floor(m/12)-1);
+  return nm(Math.min(...ms))+"–"+nm(Math.max(...ms));
+}
+function renderCards(s){
+  const prog=s.chords.map(c=>c.label).join(" – ");
+  $("#varCtx").innerHTML="Loop <b>"+prog+"</b> tocando 2x · "+NOTE_NAMES_PT[s.root]+
+    " "+SCALES[s.mode].label+" · "+s.bpm+" BPM · <b>8 compassos</b> "+
+    "(1–4 apresentação · 5–6 repete · 7 resposta · 8 fechamento) · <b>só a melodia</b>";
+  const box=$("#cards"); box.innerHTML="";
+  variations.forEach((v,i)=>{
+    const st=STYLES[i];
+    const card=document.createElement("article");
+    card.className="card"; card.style.setProperty("--accent",st.accent);
+    card.innerHTML=
+      '<div class="cardtop">'+
+        '<div class="num">'+(i+1)+'</div>'+
+        '<div><h3>'+st.name+'</h3><p class="desc">'+st.desc+'</p>'+
+          '<p class="progline">Em cima do loop: <b>'+[...new Set(v.bars.map(c=>c.label))].join(" – ")+'</b> '+
+          '<span>('+v.bars.slice(0,[...new Set(v.bars.map(c=>c.label))].length).map(c=>chordDegree(c,v.root,v.mode)).join(" – ")+')</span><br>'+
+          'Estrutura: <b>1–4</b> apresentação · <b>5–6</b> repete · <b>7</b> resposta · <b>8</b> fechamento</p></div>'+
+        '<div class="meta"><b>8 compassos</b><br>'+v.notes.length+' notas · '+noteRange(v.notes)+'<br>'+v.bpm+' BPM</div>'+
+      '</div>'+
+      '<div class="roll"><canvas aria-label="Piano roll do solo '+(i+1)+' — só a melodia"></canvas></div>'+
+      '<div class="cardactions">'+
+        '<button class="play" type="button" data-act="play">'+
+          '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Ouvir</span></button>'+
+        '<button class="dl" type="button" data-act="midi">'+
+          '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19h16"/></svg>'+
+          'MIDI <small>.mid</small></button>'+
+        '<button class="dl" type="button" data-act="wav">'+
+          '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19h16"/></svg>'+
+          'WAV <small>.wav</small></button>'+
+        '<button class="dl regen" type="button" data-act="regen">'+
+          '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>'+
+          'Nova variação</button>'+
+      '</div>';
+    card.querySelectorAll("button").forEach(btn=>{
+      btn.addEventListener("click",()=>cardAction(i,btn.dataset.act,btn));
+    });
+    box.appendChild(card);
+    v.canvas=card.querySelector("canvas");
+    v.cardEl=card;
+    drawRoll(v,0);
+  });
+}
+function drawRoll(v, progress){
+  const canvas=v.canvas; if(!canvas) return;
+  const dpr=window.devicePixelRatio||1;
+  const w=canvas.clientWidth, h=canvas.clientHeight;
+  if(!w) return;
+  if(canvas.width!==w*dpr){ canvas.width=w*dpr; canvas.height=h*dpr; }
+  const ctx=canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  const totalBeats=v.bars.length*4, topPad=26;
+  const ms=v.notes.map(n=>n.midi);
+  const lo=Math.min(...ms)-2, hi=Math.max(...ms)+2, span=Math.max(hi-lo,8);
+  const x=b=>b/totalBeats*w;
+  const y=m=>topPad+(hi-m)/span*(h-topPad-8);
+  const noteH=Math.max(5,(h-topPad-8)/span-2);
+  const accent=STYLES.find(s=>s.id===v.style).accent;
+  /* segunda metade sombreada + rótulos da estrutura de 8 compassos */
+  if(v.bars.length===8){
+    ctx.fillStyle="rgba(255,255,255,.04)";
+    ctx.fillRect(x(16),0,w-x(16),h);
+    ctx.font="700 9.5px Manrope, sans-serif";
+    ctx.fillStyle="rgba(255,255,255,.55)";
+    ctx.fillText(w>430?"1–4 · APRESENTAÇÃO":"1–4",7,15);
+    ctx.fillStyle=accent;
+    ctx.fillText(w>430?"5–6 REPETE · 7 RESPOSTA · 8 FECHA":"5–8 · REPETE + FECHA",x(16)+7,15);
+    ctx.strokeStyle=accent; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(x(16),0); ctx.lineTo(x(16),h); ctx.stroke();
+    ctx.lineWidth=1;
+  }
+  // linhas de compasso — o roll mostra só a melodia
+  v.bars.forEach((chord,bar)=>{
+    const bx=x(bar*4);
+    ctx.strokeStyle="rgba(255,255,255,.10)";
+    ctx.beginPath(); ctx.moveTo(bx,topPad-4); ctx.lineTo(bx,h); ctx.stroke();
+    for(let b=1;b<4;b++){
+      ctx.strokeStyle="rgba(255,255,255,.04)";
+      ctx.beginPath(); ctx.moveTo(x(bar*4+b),topPad-4); ctx.lineTo(x(bar*4+b),h); ctx.stroke();
+    }
+  });
+  v.notes.forEach(n=>{
+    const nx=x(n.start), nw=Math.max(3,x(n.dur)-1.5), ny=y(n.midi)-noteH/2;
+    ctx.fillStyle=accent;
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(nx,ny,nw,noteH,3); else ctx.rect(nx,ny,nw,noteH);
+    ctx.fill();
+  });
+  if(progress>0){
+    const px=progress*w;
+    ctx.strokeStyle="rgba(255,255,255,.9)"; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.moveTo(px,0); ctx.lineTo(px,h); ctx.stroke();
+    ctx.lineWidth=1;
+  }
+}
+let resizeT=null;
+window.addEventListener("resize",()=>{
+  clearTimeout(resizeT);
+  resizeT=setTimeout(()=>variations.forEach(v=>drawRoll(v,0)),150);
+});
+
+/* ---------------- playback ---------------- */
+function setPlayBtn(i, playing){
+  const v=variations[i]; if(!v||!v.cardEl) return;
+  v.cardEl.classList.toggle("playing",playing);
+  const btn=v.cardEl.querySelector('[data-act="play"]');
+  btn.innerHTML=playing
+    ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span>Parar</span>'
+    : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Ouvir</span>';
+}
+function stopPlayback(){
+  playAllQueue=[];
+  if(rafId) cancelAnimationFrame(rafId), rafId=null;
+  if(currentChain){ try{currentChain.master.disconnect();}catch(e){} currentChain=null; }
+  if(playingIdx>=0){ setPlayBtn(playingIdx,false); drawRoll(variations[playingIdx],0); }
+  playingIdx=-1;
+}
+function playVariation(i){
+  if(playingIdx===i){ stopPlayback(); return; }
+  const queue=playAllQueue; stopPlayback(); playAllQueue=queue;
+  const v=variations[i]; if(!v) return;
+  if(!currentCtx) currentCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(currentCtx.state==="suspended") currentCtx.resume();
+  currentChain=makeChain(currentCtx);
+  const startAt=currentCtx.currentTime+.08;
+  playDur=scheduleAll(currentCtx,currentChain,v,startAt);
+  playStartedAt=startAt; playingIdx=i;
+  setPlayBtn(i,true);
+  const tick=()=>{
+    if(playingIdx!==i) return;
+    const p=(currentCtx.currentTime-playStartedAt)/playDur;
+    if(p>=1){
+      const next=playAllQueue.shift();
+      stopPlayback();
+      if(next!=null){ playAllQueue=playAllQueue; playVariation(next); }
+      return;
+    }
+    drawRoll(v,Math.max(0,p));
+    rafId=requestAnimationFrame(tick);
+  };
+  rafId=requestAnimationFrame(tick);
+}
+$("#playAll").addEventListener("click",()=>{
+  if(!variations.length && !generateAll()) return;
+  playAllQueue=[1,2];
+  if(playingIdx===0) stopPlayback();
+  playVariation(0);
+});
+$("#regenAll").addEventListener("click",()=>generateAll());
+$("#generate").addEventListener("click",()=>{
+  if(generateAll()){
+    const s=readSettings();
+    setStatus("ok","3 solos de <b>8 compassos</b> gerados em cima do seu loop, em <b>"+NOTE_NAMES_PT[s.root]+" "+SCALES[s.mode].label+"</b> — 1–4 apresentam a ideia, 5–6 repetem, o 7 responde e o 8 fecha. Aperte <b>Ouvir</b> em cada um e baixe o que curtir.");
+    document.querySelector(".varhead").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+});
+
+/* ---------------- downloads ---------------- */
+function download(blob, filename){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function fileBase(v,i){
+  const prog=[...new Set(v.bars.map(c=>c.label))].join("-").replace(/#/g,"s");
+  return "lpr-solo-"+(i+1)+"-"+v.style+"-8compassos-"+prog+"-"+v.bpm+"bpm";
+}
+async function cardAction(i, act, btn){
+  const v=variations[i];
+  if(act==="play"){ playAllQueue=[]; playVariation(i); return; }
+  if(act==="regen"){
+    const s=readSettings();
+    if(s.chords.length<2){ setStatus("err","Confira os acordes do loop antes de gerar."); return; }
+    if(playingIdx===i) stopPlayback();
+    variations[i]=makeVariation(v.style,s);
+    renderCards(s);
+    return;
+  }
+  if(act==="midi"){
+    download(buildMidi(v), fileBase(v,i)+".mid");
+    setStatus("ok","MIDI do solo "+(i+1)+" baixado — 8 compassos, só a melodia, sem acordes embaixo. Arraste o arquivo pro Piano Roll do FL Studio, alinhado no começo do loop.");
+    return;
+  }
+  if(act==="wav"){
+    const old=btn.innerHTML;
+    btn.disabled=true; btn.innerHTML="Renderizando…";
+    try{
+      download(await renderWav(v), fileBase(v,i)+".wav");
+      setStatus("ok","WAV do solo "+(i+1)+" baixado — 8 compassos, só a melodia, em "+v.bpm+" BPM.");
+    }catch(e){
+      setStatus("err","Não consegui renderizar o WAV neste navegador. O MIDI funciona do mesmo jeito no FL Studio.");
+    }finally{ btn.disabled=false; btn.innerHTML=old; }
+  }
+}
+
+/* ---------------- upload + OCR ---------------- */
+const drop=$("#drop"), fileInput=$("#file");
+drop.addEventListener("click",()=>fileInput.click());
+drop.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fileInput.click(); }});
+["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over");}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over");}));
+drop.addEventListener("drop",e=>{
+  const f=e.dataTransfer.files && e.dataTransfer.files[0];
+  if(f) handleImage(f);
+});
+fileInput.addEventListener("change",()=>{ if(fileInput.files[0]) handleImage(fileInput.files[0]); fileInput.value=""; });
+document.addEventListener("paste",e=>{
+  const item=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith("image/"));
+  if(item) handleImage(item.getAsFile());
+});
+$("#removeImg").addEventListener("click",()=>{
+  $("#preview").classList.remove("show");
+  $("#ocrBox").classList.remove("show");
+  $("#status").className="status";
+});
+
+async function handleImage(file){
+  if(!file || !file.type.startsWith("image/")){
+    setStatus("err","Esse arquivo não é uma imagem. Envie o print em PNG ou JPG.");
+    return;
+  }
+  const url=URL.createObjectURL(file);
+  $("#previewImg").src=url;
+  $("#previewName").textContent=file.name||"Print colado";
+  $("#preview").classList.add("show");
+  if(typeof Tesseract==="undefined"){
+    setStatus("warn","Não consegui carregar o leitor de imagem agora (sem conexão?). Sem problema: escreva os acordes do print no campo abaixo e toque em <b>Gerar 3 solos</b>.");
+    return;
+  }
+  setStatus("warn","Lendo os acordes do print…",0.05);
+  try{
+    const {data}=await Tesseract.recognize(file,"eng",{
+      logger:m=>{
+        if(m.status==="recognizing text")
+          setStatus("warn","Lendo os acordes do print…",0.1+m.progress*0.9);
+      }
+    });
+    const text=(data.text||"").trim();
+    $("#ocrText").textContent=text||"(nenhum texto reconhecido)";
+    $("#ocrBox").classList.add("show");
+    const chords=chordsFromOcrText(text);
+    const key=keyFromOcrText(text);
+    const bpmMatch=text.match(/(\d{2,3})\s*bpm/i);
+    if(bpmMatch){
+      const bpm=Math.max(110,Math.min(145,parseInt(bpmMatch[1],10)));
+      $("#bpm").value=bpm; $("#bpmOut").innerHTML=bpm+" <small>BPM</small>";
+    }
+    if(chords.length>=2){
+      $("#progression").value=chords.map(c=>c.label).join(" ");
+      const k=key||inferKey(chords);
+      keyRootSel.value=k.root; $("#keyMode").value=k.mode;
+      setStatus("ok","Detectei <b>"+chords.map(c=>c.label).join(" – ")+"</b>"+
+        " — escala de <b>"+NOTE_NAMES_PT[k.root]+" "+SCALES[k.mode].label+"</b>."+
+        " Esse vira o loop base: gerei 3 solos de 8 compassos em cima dele — apresentação, repetição com resposta e fechamento, só a melodia.");
+      generateAll();
+      document.querySelector(".varhead").scrollIntoView({behavior:"smooth",block:"start"});
+    }else if(key){
+      keyRootSel.value=key.root; $("#keyMode").value=key.mode;
+      setStatus("warn","Achei o tom (<b>"+NOTE_NAMES[key.root]+" "+SCALES[key.mode].label+"</b>), mas não os acordes. Escreva a progressão do print no campo abaixo e gere.");
+      $("#progression").focus();
+    }else{
+      setStatus("warn","Não consegui ler acordes nesse print. Tente um print mais próximo, só da parte dos acordes — ou escreva a progressão no campo abaixo.");
+      $("#progression").focus();
+    }
+  }catch(e){
+    setStatus("warn","A leitura do print falhou neste aparelho. Escreva os acordes no campo abaixo que funciona do mesmo jeito.");
+  }
+}
+
+/* ---------------- início: exemplo pronto pra ouvir ---------------- */
+generateAll();
+setStatus("ok","Exemplo carregado: loop <b>Cm – Ab – Eb – Bb</b>, escala de Dó menor, 128 BPM. Os 3 solos abaixo já estão prontos pra ouvir, cada um com <b>8 compassos</b>: 1–4 apresentam a ideia, 5–6 repetem, o 7 responde e o 8 fecha — só a melodia, sem acordes embaixo. Envie o print da sua escala pra gerar os seus.");
+</script>
+</body>
+</html>
